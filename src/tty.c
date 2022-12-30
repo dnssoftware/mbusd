@@ -454,6 +454,9 @@ tty_set_rts(int fd)
 		sysfs_gpio_set(cfg.trxcntl_file,"1");
 	} else if ( TRX_SYSFS_0 == cfg.trxcntl) {
 		sysfs_gpio_set(cfg.trxcntl_file,"0");
+	} else if( TRX_SYSFS_DE_RE == cfg.trxcntl) {
+	    sysfs_gpio_set(cfg.re_file,"1");
+	    sysfs_gpio_set(cfg.de_file,"1");
 	}
 }
 
@@ -468,6 +471,9 @@ tty_clr_rts(int fd)
 		sysfs_gpio_set(cfg.trxcntl_file,"0");
 	} else if ( TRX_SYSFS_0 == cfg.trxcntl) {
 		sysfs_gpio_set(cfg.trxcntl_file,"1");
+	} else if( TRX_SYSFS_DE_RE == cfg.trxcntl) {
+	      sysfs_gpio_set(cfg.de_file,"0");
+	      sysfs_gpio_set(cfg.re_file,"0");
 	}
 }
 #endif

@@ -109,7 +109,7 @@ usage(char *exename)
    "[-c cfgfile] \n"
    "             [-p device] [-s speed] [-m mode]\n"
 #ifdef TRXCTL
-   "             [-t] [-y sysfsfile] [-Y sysfsfile]\n"
+   "             [-t] [-y sysfsfile] [-Y sysfsfile] [ -r sysfile -w sysfile ]\n"
 #endif
    "             [-A address] [-P port] [-C maxconn] [-N retries]\n"
    "             [-R pause] [-W wait] [-T timeout] [-b]\n\n"
@@ -135,6 +135,8 @@ usage(char *exename)
    "  -t         : enable RTS RS-485 data direction control using RTS\n"
    "  -y         : enable RTS RS-485 data direction control using sysfs file, active transmit\n"
    "  -Y         : enable RTS RS-485 data direction control using sysfs file, active receive\n"
+   "  -r         : read enable RS-485 chip using sysfs file, active disble\n"
+   "  -w         : write enable RS-485 chip using sysfs file, active enable\n" 
 #endif
    "  -C maxconn : set maximum number of simultaneous TCP connections\n"
    "               (1-%d, default %d)\n"
@@ -217,6 +219,14 @@ main(int argc, char *argv[])
       case 'Y':
         cfg.trxcntl = TRX_SYSFS_0;
         strncpy(cfg.trxcntl_file, optarg, INTBUFSIZE);
+	break;
+      case 'r':
+        cfg.trxcntl = TRX_SYSFS_DE_RE;
+        strncpy(cfg.re_file, optarg, INTBUFSIZE);
+	break;
+      case 'w':
+        cfg.trxcntl = TRX_SYSFS_DE_RE;
+        strncpy(cfg.de_file, optarg, INTBUFSIZE);
 	break;
 #endif
 #ifdef LOG

@@ -76,6 +76,7 @@
 #define TRX_RTS     1
 #define TRX_SYSFS_1 2
 #define TRX_SYSFS_0 3
+#define TRX_SYSFS_DE_RE 4
 #endif
 
 /*

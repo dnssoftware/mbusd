@@ -67,6 +67,8 @@ cfg_init(void)
 #ifdef TRXCTL
   cfg.trxcntl = TRX_ADDC;
   *cfg.trxcntl_file = '\0';
+  *cfg.de_file = '\0';
+  *cfg.re_file = '\0';
 #endif
   strncpy(cfg.serveraddr, DEFAULT_SERVERADDR, INTBUFSIZE);
   cfg.serverport = DEFAULT_SERVERPORT;
@@ -203,12 +205,24 @@ cfg_handle_param(char *name, char *value)
     {
       cfg.trxcntl = TRX_SYSFS_1;
     }
+    else if(CFG_VALUE_MATCH("sysfs_de_re"))
+    {
+      cfg.trxcntl = TRX_SYSFS_DE_RE;
+    }
     else
     {
       /* Unknown TRX control mode */
       CFG_ERR("unknown trx control mode: %s", value);
       return 0;
     }
+  }
+  else if (CFG_NAME_MATCH("de_sysfile"))
+  {
+    strncpy(cfg.de_file, value, INTBUFSIZE);
+  }
+  else if (CFG_NAME_MATCH("re_sysfile"))
+  {
+    strncpy(cfg.re_file, value, INTBUFSIZE);
   }
   else if (CFG_NAME_MATCH("trx_sysfile"))
   {
