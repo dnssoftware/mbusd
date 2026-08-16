@@ -589,6 +589,12 @@ conn_loop(void)
               case 4:
                 tty.rxlen = 5 + tty.txbuf[5] * 2;
                 break;
+              case 5:
+              case 6:
+                /* Force Single Coil / Preset Single Register: response echoes
+                   the request (fixed 8 bytes) */
+                tty.rxlen = 8;
+                break;
               case 7:
                 tty.rxlen = 5;
                 break;
@@ -597,9 +603,16 @@ conn_loop(void)
               case 16:
                 tty.rxlen = 8;
                 break;
+              case 21: /* Write File Record */
+              case 22: /* Mask Write Register */
+                /* response is an echo of the request */
+                tty.rxlen = tty.txlen;
+                break;
               default:
-                /* Unknown/vendor-specific FC: use full buffer and rely on
-                   timeout + CRC to determine actual response length */
+                /* FC 20 (Read File Record) and unknown/vendor-specific FCs:
+                   use full buffer and rely on timeout + CRC to determine
+                   actual response length (fc 20 is refined from the response
+                   length byte once the header arrives, see below) */
                 tty.rxlen = TTY_BUFSIZE;
                 break;
             }
@@ -658,11 +671,17 @@ conn_loop(void)
                   break;
                 }
               }
-              switch (tty.txbuf[1]) {
+              if ((tty.rxbuf[tty.rxoffset + TTY_FCODE_IDX] & TTY_ERR_MASK) &&
+                  (tty.rxbuf[tty.rxoffset + TTY_FCODE_IDX] & ~TTY_ERR_MASK) == tty.txbuf[1]) {
+                /* exception response to our request: fixed 5 bytes, no need
+                   to wait out the full response timeout */
+                i = MB_ERR_LEN;
+              } else switch (tty.txbuf[1]) {
                 case 1:
                 case 2:
                 case 3:
                 case 4:
+                case 20: /* Read File Record: response length byte follows fc */
                   i = 5 + tty.rxbuf[tty.rxoffset + 2];
                   break;
                 default:

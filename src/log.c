@@ -113,6 +113,10 @@ logw(int level, char *fmt, ...)
   p = str + strsize;
   strsize += vsnprintf(p, INTBUFSIZE - strsize, fmt, args);
   va_end(args);
+  if (strsize > INTBUFSIZE - 1)
+    strsize = INTBUFSIZE - 1; /* vsnprintf() returns the would-be length when
+                                 truncating, which could otherwise push the
+                                 newline write past the end of str[] */
   strcpy(str + strsize++, "\n");
   if (!isdaemon) fprintf(stderr, "%s", str);
   if (*logfullname == '\0') return;
