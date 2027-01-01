@@ -631,13 +631,21 @@ conn_loop(void)
     {
       if (tty.state == TTY_RESP)
       {
-        if (tty.rxlen - tty.ptrbuf + tty.rxoffset <= 0) {
+        /* Bytes still expected. Must be SIGNED: tty.rxlen is unsigned, so when
+           more has already been read than the (revised) response length the
+           unsigned sum wrapped to ~4e9, slipped past this check and went to
+           read() as the count -> EFAULT "Bad address" -> needless tty reinit.
+           That happens when the response length is re-estimated from a frame
+           that is not the expected reply (junk or a foreign frame in front). */
+        int rxleft = (int)tty.rxlen + (int)tty.rxoffset - (int)tty.ptrbuf;
+        if (rxleft > TTY_BUFSIZE - (int)tty.ptrbuf)
+          rxleft = TTY_BUFSIZE - (int)tty.ptrbuf;   /* never past the end of rxbuf */
+        if (rxleft <= 0) {
           tcflush(tty.fd, TCIFLUSH);
           state_tty_set(&tty, TTY_PAUSE);
           continue;
         }
-        rc = conn_read(tty.fd, tty.rxbuf + tty.ptrbuf,
-                       tty.rxlen - tty.ptrbuf + tty.rxoffset);
+        rc = conn_read(tty.fd, tty.rxbuf + tty.ptrbuf, (size_t)rxleft);
         if (rc == RC_EAGAIN)
         { /* some tty devices seem to be set as ready to be read by select()
              while no data is available (see #78) */
